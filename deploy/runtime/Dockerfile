@@ -223,6 +223,11 @@ COPY deploy/runtime/openclaw-google-worker-placeholder.patch /tmp/openclaw-googl
 RUN echo 'cfd027b90c833f0a0266c94e01dc9387143a265c711868d168fb01864468bb38  /tmp/openclaw-google-worker-placeholder.patch' | sha256sum --check --strict \
     && git apply /tmp/openclaw-google-worker-placeholder.patch
 
+# Forward the scoped Jira placeholder to native worker children, as for Google.
+COPY deploy/runtime/openclaw-jira-worker-placeholder.patch /tmp/openclaw-jira-worker-placeholder.patch
+RUN echo 'c6c15597a6019d8282998ebcfe8c610390fa694032e1d86b7b3bfb914cf6cbb8  /tmp/openclaw-jira-worker-placeholder.patch' | sha256sum --check --strict \
+    && git apply /tmp/openclaw-jira-worker-placeholder.patch
+
 # TODO: Remove this bridge after selecting native setup renewal with bounded saved-device fallback.
 COPY deploy/runtime/openclaw-node-setup-renewal.patch /tmp/openclaw-node-setup-renewal.patch
 RUN echo '1cba704e3888ff7764d62613b0bbb4918ceccb66352a1fc2baf31d72ec8d0df6  /tmp/openclaw-node-setup-renewal.patch' | sha256sum --check --strict \

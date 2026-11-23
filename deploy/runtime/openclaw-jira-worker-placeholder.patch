@@ -1,0 +1,33 @@
+--- a/src/node-host/node-worker-environment.ts	2026-11-23 14:19:51
++++ b/src/node-host/node-worker-environment.ts	2026-11-23 14:19:51
+@@ -109,6 +109,7 @@
+   const googleMarker = /^openshell:resolve:env:s[0-9a-f]{64}_GOG_ACCESS_TOKEN$/.test(
+     source.GOG_ACCESS_TOKEN ?? "",
+   );
++  const jiraMarker = /^openshell:resolve:env:[A-Za-z0-9]+_JIRA_TOKEN$/.test(source.JIRA_TOKEN ?? "");
+   const retainedWindowsKeys = new Map<string, string>();
+   for (const [key, value] of Object.entries(source)) {
+     if (value === undefined) {
+@@ -118,7 +119,8 @@
+     const allowed =
+       (windows ? WINDOWS_WORKER_ENV_KEYS : POSIX_WORKER_ENV_KEYS).has(normalized) ||
+       normalized.startsWith("LC_") ||
+-      (googleMarker && normalized === "GOG_ACCESS_TOKEN");
++      (googleMarker && normalized === "GOG_ACCESS_TOKEN") ||
++      (jiraMarker && normalized === "JIRA_TOKEN");
+     if (!allowed) {
+       continue;
+     }
+--- /dev/null
++++ b/src/node-host/node-worker-jira-placeholder.test.ts	2026-11-23 14:19:51
+@@ -0,0 +1,10 @@
++import { expect, test } from "vitest";
++import { snapshotNodeWorkerEnv } from "./node-worker-environment.js";
++
++test("a native worker receives only a scoped Jira placeholder", () => {
++  const marker = "openshell:resolve:env:v1234567890_JIRA_TOKEN";
++  expect(snapshotNodeWorkerEnv({ JIRA_TOKEN: marker }).JIRA_TOKEN).toBe(marker);
++  for (const token of ["raw-token", marker.replace("JIRA_TOKEN", "ANOTHER_TOKEN")]) {
++    expect(snapshotNodeWorkerEnv({ JIRA_TOKEN: token }).JIRA_TOKEN).toBeUndefined();
++  }
++});
